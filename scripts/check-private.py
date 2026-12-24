@@ -117,11 +117,12 @@ def own_hosts(root):
 
 def look(text, words, hosts):
     """Names of the rules a piece of text breaks."""
-    text = re.sub(
-        r"""\bd=(["'])[^"']*\1""", "", text
-    )  # path data is full of numbers that look like addresses
+    # Path data is full of numbers that look like addresses. Only the two rules about numbers skip it, and
+    # only where it is nothing but path data: words hidden in a d="" are still read.
+    plain = re.sub(r"""\bd=(["'])[MmZzLlHhVvCcSsQqTtAaEe0-9\s,.+-]*\1""", "", text)
     for what, rule in RULES.items():
-        for m in re.finditer(rule, text):
+        numbers = what in ("a phone number", "a private network address")
+        for m in re.finditer(rule, plain if numbers else text):
             if not (what == "a mail address" and FINE.search(m[0])):
                 yield what
     for m in hosts.finditer(text):
@@ -144,8 +145,11 @@ def check(root, history=False):
             continue
         bad += [f"{rel}: its name has {w}" for w in look(str(rel), words, hosts)]
         if f.is_symlink():
-            if os.path.isabs(os.readlink(f)) or not f.exists():
+            to = os.readlink(f)
+            inside = f.resolve().is_relative_to(root.resolve())
+            if os.path.isabs(to) or not f.exists() or not inside:
                 bad.append(f"{rel}: a symlink that leads nowhere, or outside")
+            bad += [f"{rel}: it points at {w}" for w in look(to, words, hosts)]
             continue
         if COMPILED.search(f.name):
             bad.append(f"{rel}: a compiled file, which records where it was built")
@@ -158,15 +162,12 @@ def check(root, history=False):
         for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
             bad += [f"{rel}:{n}: {w}" for w in look(line, words, hosts)]
     if history:
-        log = (
-            git(
-                root,
-                "log",
-                "--all",
-                "--format=%h%x00%an%x00%ae%x00%cn%x00%ce%x00%B%x01",
-            )
-            or ""
+        log = git(
+            root, "log", "--all", "--format=%h%x00%an%x00%ae%x00%cn%x00%ce%x00%B%x01"
         )
+        if log is None:  # asked to look and couldn't: that is a failure, not a pass
+            bad.append("the commits could not be read (no git here, or no repository)")
+            log = ""
         for entry in filter(str.strip, log.split("\x01")):
             commit, *who, message = entry.strip().split("\0")
             for w in look(" ".join(who) + "\n" + message, words, hosts):
