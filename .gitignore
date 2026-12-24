@@ -1,0 +1,17 @@
+tmp/
+node_modules
+dist/
+.astro/
+coverage/
+.direnv/
+.devenv/
+.devenv.flake.nix
+.pre-commit-config.yaml
+result
+.DS_Store
+.claude/
+_site/
+.private-words
+__pycache__/
+*.pyc
+.ruff_cache/

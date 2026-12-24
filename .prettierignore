@@ -1,0 +1,6 @@
+# Mirrors settings.global.excludes in nix/treefmt.nix: shipped verbatim or generated.
+public/*.txt
+**/package-lock.json
+*.woff2
+*.svg
+*.md

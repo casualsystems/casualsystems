@@ -1,0 +1,13 @@
+---
+// GitHub Pages serves this for any address it doesn't have. The title must start with "Not found":
+// Bombadil and scripts/check-deploy.py look for it.
+import Base from "../layouts/Base.astro";
+import { at } from "../lib/site";
+---
+
+<Base title="Not found" real={false}>
+  <main class="plain">
+    <h1>This one isn't plugged in to anything</h1>
+    <p>There's no page here. <a href={new URL(at()).pathname}>Back to the desk</a></p>
+  </main>
+</Base>

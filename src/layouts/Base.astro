@@ -1,0 +1,51 @@
+---
+import "../styles/main.css";
+import { at, SITE } from "../lib/site";
+
+interface Props {
+  title: string;
+  /** false for the not-found page, which has no address of its own. */
+  real?: boolean;
+}
+const { title, real = true } = Astro.props;
+// GitHub Pages sends no custom headers, so the policy travels in the page. A meta policy can't carry
+// frame-ancestors: other sites can frame this one. There is no form or login here to protect.
+const csp = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self'",
+  "font-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join("; ");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {SITE.listed && real ? null : <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#143c40" />
+    <meta name="description" content={SITE.description} />
+    <title>{title}</title>
+    {real && <link rel="canonical" href={at()} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={SITE.description} />
+    <meta property="og:url" content={at()} />
+    <meta property="og:image" content={at("og.png")} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="An orange cat on a control desk, watching ducks with umbrellas fall past the window" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={new URL(at("favicon.svg")).pathname} type="image/svg+xml" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,46 @@
+---
+import Base from "../layouts/Base.astro";
+import { DESKS } from "../lib/desks";
+import { DESK_ICONS, FORGE_ICON, GITHUB_ICON } from "../lib/icons";
+import { SITE } from "../lib/site";
+---
+
+<Base title={SITE.title}>
+  <nav id="icons" aria-label="Desks and links" data-site={SITE.title}>
+    {
+      DESKS.map((d) => (
+        <a href={`?desk=${d.id}`} data-desk={d.id} aria-label={d.name} title={d.name}>
+          <svg viewBox="0 0 26 26" aria-hidden="true" set:html={DESK_ICONS[d.id]} />
+        </a>
+      ))
+    }
+    <span class="gap"></span>
+    <a class="off" href={SITE.github} rel="noopener" aria-label="GitHub" title="GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true" set:html={GITHUB_ICON} />
+    </a>
+    <a class="off" href={SITE.forge} rel="noopener" aria-label="16384.dev" title="16384.dev">
+      <svg viewBox="0 0 26 26" aria-hidden="true" set:html={FORGE_ICON} />
+    </a>
+  </nav>
+  <main>
+    <h1 class="unseen">{SITE.title}</h1>
+    <div id="stage">
+      <button id="still" type="button" hidden>
+        <svg viewBox="0 0 26 26" aria-hidden="true">
+          <path class="pause" d="M9 6.5v13M17 6.5v13"></path>
+          <path class="play" d="M9 5.5l11 7.5-11 7.5z"></path>
+        </svg>
+      </button>
+      <canvas id="view" role="img" aria-label="A control desk run by a cat."></canvas>
+      <div id="controls" role="group" aria-label="Desk controls"></div>
+    </div>
+    <p id="words">
+      This page is six little control rooms run by one cat, drawn in the browser with JavaScript. Either it is
+      switched off or something didn't work. Nothing here was plugged in to anything anyway.
+    </p>
+    <p id="live" class="unseen" role="status"></p>
+  </main>
+</Base>
+<script>
+  import "../scripts/main.js";
+</script>

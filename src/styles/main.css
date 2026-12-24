@@ -1,0 +1,306 @@
+/* One screen: a canvas, and a row of eight icons over it. */
+@font-face {
+  font-family: "B612 Mono";
+  src: url("../assets/fonts/b612-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../assets/fonts/instrument-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+:root {
+  --ink: #0f2428;
+  --hi: #f8ffee;
+  --b: #ffbe45;
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #143c40;
+  color: var(--hi);
+  font:
+    600 17px/1.5 "Instrument Sans",
+    system-ui,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+/* Two tones, so that one of them shows whatever the ring lands on. */
+:focus-visible {
+  outline: 3px solid var(--b);
+  outline-offset: -4px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 6px var(--ink);
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Clear of a notch, with the wall's color either side of it. */
+#stage {
+  position: fixed;
+  top: 0;
+  top: env(safe-area-inset-top);
+  right: 0;
+  right: env(safe-area-inset-right);
+  bottom: 0;
+  left: 0;
+  left: env(safe-area-inset-left);
+}
+[data-desk="patch"],
+[data-desk="patch"] body {
+  background: #76ab9b;
+}
+#view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pinch-zoom; /* a finger works the desk, two can still zoom the page */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#view[hidden] {
+  display: none;
+}
+#view.grab {
+  cursor: grab;
+}
+
+/* The icons share the width of a narrow phone evenly, and stop growing at 44px. */
+#icons {
+  position: fixed;
+  z-index: 2;
+  top: calc(6px + env(safe-area-inset-top));
+  right: calc(8px + env(safe-area-inset-right));
+  left: calc(8px + env(safe-area-inset-left));
+  display: flex;
+  justify-content: flex-end;
+  color: var(--hi);
+  pointer-events: none;
+}
+#icons.dark {
+  color: var(--ink);
+}
+#icons a {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: inherit;
+  opacity: 0.78;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+#icons.dark a {
+  opacity: 0.86;
+}
+#icons a:hover,
+#icons a:focus,
+#icons a[aria-current] {
+  opacity: 1;
+}
+#icons a[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 22px;
+  margin-left: -11px;
+  border-top: 3px solid; /* a border, because forced colors drop backgrounds */
+  border-radius: 2px;
+}
+#icons .gap {
+  flex: 0 0 8px;
+}
+#icons svg {
+  display: block;
+  width: 25px;
+  height: 25px;
+}
+
+/* Stop and start, at the end of the label tape. main.js puts it there. */
+#still {
+  position: absolute;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border: 0;
+  background: none;
+  color: var(--hi);
+  opacity: 0.78;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#still.dark {
+  color: var(--ink);
+  opacity: 0.86;
+}
+#still[hidden] {
+  display: none;
+}
+#still:hover,
+#still:focus {
+  opacity: 1;
+}
+#still svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#still .play,
+#still.paused .pause {
+  display: none;
+}
+#still.paused .play {
+  display: inline;
+}
+
+/* A real input over each painted control. Fingers go through to the canvas; keys and screen readers don't. */
+#controls > * {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: transparent;
+  pointer-events: none;
+}
+#controls ::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1px;
+  height: 1px;
+  background: none;
+}
+#controls ::-moz-range-thumb {
+  width: 1px;
+  height: 1px;
+  border: 0;
+  background: none;
+}
+#controls ::-moz-range-track {
+  background: none;
+}
+
+/* Shown only while no desk is running: no script, no canvas, or a fault. The wait keeps it from flashing up. */
+#words {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-content: center;
+  max-width: 34em;
+  margin: auto;
+  padding: 60px 24px 24px;
+  text-align: center;
+  visibility: hidden;
+  animation: words 0s 1.5s forwards;
+  pointer-events: none;
+}
+[data-desk] #words {
+  display: none;
+}
+@keyframes words {
+  to {
+    visibility: visible;
+  }
+}
+
+/* A small window or a lot of zoom: rather than shrink the desk, give it room and let the page scroll. */
+@media (max-width: 480px) and (max-height: 480px) {
+  html,
+  body {
+    height: auto;
+    overflow: auto;
+  }
+  #stage {
+    position: relative;
+    height: 540px;
+  }
+  #view {
+    touch-action: pan-y pinch-zoom;
+  }
+  #icons {
+    position: absolute;
+  }
+}
+
+@media (prefers-contrast: more) {
+  #icons a,
+  #icons.dark a,
+  #still,
+  #still.dark {
+    opacity: 1;
+  }
+}
+@media (forced-colors: active) {
+  #icons,
+  #still {
+    background: Canvas;
+    color: LinkText;
+  }
+  #icons {
+    left: auto;
+    border-radius: 8px;
+  }
+  #icons a,
+  #still {
+    opacity: 1;
+  }
+  #still {
+    color: ButtonText;
+  }
+}
+
+.plain {
+  display: grid;
+  min-height: 100%;
+  place-content: center;
+  padding: 24px;
+  text-align: center;
+}
+.plain h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.plain p {
+  margin: 0;
+}
+.plain a {
+  color: var(--b);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #icons a,
+  #still {
+    transition: opacity 0.15s;
+  }
+}

@@ -1,0 +1,147 @@
+name: Site
+
+# Every push and pull request is checked. A push to trunk that passes is then deployed to GitHub
+# Pages, and the live site is compared with the build.
+#
+# This repository is public, so it only ever uses GitHub's own runners: a pull request from a fork
+# runs its author's code, which must not land on a private machine. Never change runs-on to
+# self-hosted here.
+on:
+  push:
+    branches: [trunk]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/trunk' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pages: read
+      actions: write # cache-nix-action deletes this ref's older caches after saving a new one
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # the check on who wrote the commits needs all of them
+
+      # First, because it is quick and because what it finds is already public.
+      - name: Nothing private in the files or the commits
+        run: python3 scripts/check-private.py ${{ github.event_name != 'pull_request' && '--history' || '' }}
+
+      - name: site.json names this repository
+        run: test "$(jq -r .github site.json)" = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            accept-flake-config = true
+            keep-outputs = true
+            keep-env-derivations = true
+
+      # The Nix store in the GitHub Actions cache: npm packages, Chromium and earlier checks come back
+      # instead of being fetched and built again. Saved on pushes only.
+      - name: Restore and save the Nix store
+        if: github.event_name != 'pull_request'
+        uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock', 'nix/**', 'package-lock.json') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
+          gc-max-store-size-linux: 4G
+          purge: true
+          purge-prefixes: nix-${{ runner.os }}-
+          purge-created: 0
+          purge-primary-key: never
+
+      # Everything, Bombadil in a sandboxed Chromium included. --impure because the devenv shell can't be
+      # evaluated purely, and this command evaluates every output of the flake.
+      - name: Flake check
+        run: nix flake check --impure --no-update-lock-file -L
+
+      # What address is this site served at? Pages knows: a custom domain if one is set, or
+      # <organization>.github.io/<repository>. site.json's own address is used for everything but the deploy.
+      - name: Ask Pages for the address
+        id: pages
+        if: github.ref == 'refs/heads/trunk' && github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      # Pages takes no symlinks, and result/ is one.
+      - name: Build
+        env:
+          URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          if [ -n "$URL" ]; then python3 scripts/set-address.py "$URL"; fi
+          nix build --no-update-lock-file -L
+          cp -rL result/. _site
+          chmod -R u+w _site
+
+      - name: Keep the build for the deploy
+        if: github.ref == 'refs/heads/trunk' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: check
+    timeout-minutes: 15
+    if: github.ref == 'refs/heads/trunk' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+  live:
+    name: Compare the live site with the build
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Fetch the build that was deployed
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: artifact
+
+      - name: Compare
+        env:
+          URL: ${{ needs.deploy.outputs.url }}
+        run: |
+          mkdir _site && tar -xf artifact/artifact.tar -C _site
+          python3 scripts/check-deploy.py --base "$URL" --dist _site --timeout 1200
+
+  profile:
+    name: Is the organization page still following?
+    needs: check
+    if: github.ref == 'refs/heads/trunk' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Compare README.md with the copy the organization page shows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check-profile.py "$GITHUB_REPOSITORY_OWNER"

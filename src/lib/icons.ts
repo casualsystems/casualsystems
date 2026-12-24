@@ -1,0 +1,19 @@
+// The row of icons, drawn on a 26 unit square to match the 2^14 one. `github` is GitHub's own mark, from
+// @primer/octicons (MIT, see public/licenses.txt), on its own 24 unit square.
+export const DESK_ICONS: Record<string, string> = {
+  weather:
+    '<path d="M8.2 17.2a4.4 4.4 0 0 1-.5-8.8 5.8 5.8 0 0 1 11.2 1.3 3.8 3.8 0 0 1-.4 7.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 21v1.8M13.5 20.5v3.3M17.5 21v1.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  patch:
+    '<path d="M4 6.5h6.5v5a3.25 3.25 0 0 1-6.5 0zM15.5 6.5H22v5a3.25 3.25 0 0 1-6.5 0zM5.7 6V2.8M8.8 6V2.8M17.2 6V2.8M20.3 6V2.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.25 15v2.2a5.75 5.75 0 0 0 11.5 0V15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  gears:
+    '<path d="M20.3 11.0L23.6 11.2L23.6 14.8L20.3 15.0L19.6 16.7L21.8 19.2L19.2 21.8L16.7 19.6L15.0 20.3L14.8 23.6L11.2 23.6L11.0 20.3L9.3 19.6L6.8 21.8L4.2 19.2L6.4 16.7L5.7 15.0L2.4 14.8L2.4 11.2L5.7 11.0L6.4 9.3L4.2 6.8L6.8 4.2L9.3 6.4L11.0 5.7L11.2 2.4L14.8 2.4L15.0 5.7L16.7 6.4L19.2 4.2L21.8 6.8L19.6 9.3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="13" r="2.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  toast:
+    '<path d="M6.6 22.2V13.2C2.6 11.8 3.4 4 13 4s10.4 7.8 6.4 9.2v9z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 13.5h4.5v4.5H11z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  pals: '<rect x="4" y="5.5" width="18" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 5.5V2.5M8.8 18h8.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.2" cy="12" r="1.9" fill="currentColor"/><circle cx="16.8" cy="12" r="1.9" fill="currentColor"/>',
+  scenery:
+    '<path d="M4.5 3v20M21.5 3v20M4.5 6h17M4.5 20h17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.8 16.5l3.7-5 2.8 3.4 1.7-1.9 2.5 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+export const GITHUB_ICON =
+  '<path fill="currentColor" d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/>';
+export const FORGE_ICON =
+  '<rect x="1.5" y="1.5" width="23" height="23" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M5.6 12.2c0-4.6 6.4-4.4 6.4-.7 0 2.7-3.4 4.5-6.3 7.9h6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.9 7.2l1.6-1.3v6M20.2 11.9v-6l-2.7 4.2h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
