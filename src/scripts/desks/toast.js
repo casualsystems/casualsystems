@@ -62,11 +62,6 @@ export const toast = (W, H) => {
       T.paw = 1;
     }
   };
-  // No slice shows a face while it is part of the toaster or the moon.
-  const faceless = (s) =>
-    s.moon ||
-    hyp(s.x - moon[0], s.y - moon[1]) < moon[2] * 1.3 ||
-    hyp(s.x - pad[0], s.y - pad[1] + 25 * U) < 95 * U;
   const S = {
     extras: [
       { name: "Look at the toaster", tap: () => [pad[0], pad[1] - 24 * U] },
@@ -250,7 +245,7 @@ export const toast = (W, H) => {
                 1 + l.sq * 0.35 * Math.abs(Math.sin(l.sq * 9)),
                 1 - l.sq * 0.4 * Math.abs(Math.sin(l.sq * 9)),
               );
-              TOAST(g, P, tr, l.d, { butter: l.b, plain: faceless(l) });
+              TOAST(g, P, tr, l.d, { butter: l.b });
             });
           // the launch vehicle
           const j = T.seq > 0.25 ? Math.sin(t * 70) * 3 * U * T.seq : 0,
@@ -258,8 +253,7 @@ export const toast = (W, H) => {
             Y = pad[1] + 5 * U;
           oval(g, pad[0], Y, 58 * U, 9 * U, al(P.ink, 0.3));
           at(g, X, Y, (cs[2].s - 0.5) * 0.5, U, () => {
-            if (T.seq < 0)
-              for (const e of [-1, 1]) at(g, e * 9, -48, 0, 1, () => TOAST(g, P, 13, 0, { plain: true }));
+            if (T.seq < 0) for (const e of [-1, 1]) at(g, e * 9, -48, 0, 1, () => TOAST(g, P, 13, 0));
             box(g, -42, -50, 84, 50, [18, 18, 8, 8], "#dfe7ea");
             box(g, -42, -50, 40, 50, [18, 0, 0, 8], "#f6fafb");
             box(g, -26, -53, 52, 7, 3, P.ink);
@@ -323,7 +317,7 @@ export const toast = (W, H) => {
                   g.fill();
                 }
               }
-              TOAST(g, P, tr, f.d, { butter: f.b, scared: f.vy > 0 && !f.open, plain: faceless(f) });
+              TOAST(g, P, tr, f.d, { butter: f.b });
             });
           for (const b of bits) disc(g, b.x, b.y, 2.4 * U, al("#8a5427", clamp(b.l * 2, 0, 1)));
         },

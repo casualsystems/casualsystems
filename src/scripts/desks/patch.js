@@ -479,12 +479,6 @@ const THING = {
     g.lineTo(x - 19 * U, y);
     g.fill();
     box(g, x - 29 * U, y - 46 * U, 58 * U, 11 * U, 3, mix(P.a, P.hi, 0.2));
-    for (const e of [-1, 1]) disc(g, x + e * 7 * U, y - 21 * U, 2.6 * U, P.ink);
-    g.strokeStyle = P.ink;
-    g.lineWidth = 2 * U;
-    g.beginPath();
-    g.arc(x, y - 17 * U, 5 * U, 0.2, Math.PI - 0.2);
-    g.stroke();
   },
   lamp(g, P, x, y, U, s, l, t) {
     const hop = Math.max(0, s) * 16 * U,

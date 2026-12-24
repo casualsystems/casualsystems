@@ -196,15 +196,6 @@ export const weather = (W, H) => {
             [0.1, -0.5, 0.13],
           ])
             disc(g, sx + a * sr, sy + b * sr, c * sr, "#dcd8bb");
-        if (sun) {
-          for (const e of [-1, 1]) disc(g, sx + e * sr * 0.28, sy - sr * 0.05, sr * 0.07, P.ink);
-          g.strokeStyle = P.ink;
-          g.lineWidth = sr * 0.06;
-          g.lineCap = "round";
-          g.beginPath();
-          g.arc(sx, sy + sr * 0.1, sr * 0.24, 0.3, Math.PI - 0.3);
-          g.stroke();
-        }
         for (let i = 0; i < 4; i++) {
           const X = w.x + ((i * 0.31 * w.w + t * (6 + wind * 90) * (1 + i * 0.2)) % (w.w * 1.3)) - w.w * 0.15,
             Y = w.y + w.h * (0.14 + ((i * 0.37) % 0.3));

@@ -625,16 +625,6 @@ export const TOAST = (g, P, r, dark, o = {}) => {
     box(g, -r * 0.05, -r * 0.72, r * 0.42, r * 0.36, r * 0.06, "#ffe37a");
     g.restore();
   }
-  if (o.plain) return;
-  const k = on(c, P);
-  for (const x of [-0.24, 0.24]) disc(g, x * r, 0, r * 0.09, k);
-  g.strokeStyle = k;
-  g.lineWidth = r * 0.08;
-  g.lineCap = "round";
-  g.beginPath();
-  if (o.scared) g.arc(0, r * 0.34, r * 0.1, 0, TAU);
-  else g.arc(0, r * 0.14, r * 0.17, 0.3, Math.PI - 0.3);
-  g.stroke();
 };
 export const mug = (g, P, t) => {
   g.strokeStyle = P.hi;

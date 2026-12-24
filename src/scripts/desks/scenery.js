@@ -370,13 +370,6 @@ export const scenery = (W, H) => {
       }
       g.restore();
       disc(g, sx, sy, sr, P.b);
-      for (const e of [-1, 1]) disc(g, sx + e * sr * 0.3, sy - sr * 0.08, sr * 0.09, P.ink);
-      g.strokeStyle = P.ink;
-      g.lineWidth = sr * 0.08;
-      g.lineCap = "round";
-      g.beginPath();
-      g.arc(sx, sy + sr * 0.1, sr * 0.3, 0.3, Math.PI - 0.3);
-      g.stroke();
       box(g, sx - 9 * U, sy - sr - 8 * U, 18 * U, 12 * U, 2, al("#fff6c8", 0.9));
       g.restore();
       for (const e of [0, 1]) {
@@ -419,7 +412,6 @@ export const scenery = (W, H) => {
         ])
           disc(g, cx + a * U, cy + q * U, r * U, P.hi);
         box(g, cx - 42 * U, cy + 6 * U, 84 * U, 19 * U, 9 * U, P.hi);
-        for (const e of [-1, 1]) disc(g, cx + e * 9 * U, cy + 2 * U, 2.8 * U, P.ink);
       }
       g.restore();
       name();

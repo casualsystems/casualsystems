@@ -89,43 +89,29 @@ describe.each(DESKS.map((d) => d.id))("%s", (id) => {
   });
 });
 
-describe("the toaster and the moon", () => {
-  it("never have a face, not even borrowed from the toast", () => {
-    // TOAST draws a smile with an arc from 0.3; a slice on the moon or against the toaster must not.
-    const S = toast(390, 700);
-    let stuck = 0;
-    for (let i = 0; i < 60 * 240; i++) {
-      if (i % 300 === 0) {
-        S.cs[1].v = 0.5 + ((i / 300) % 6) / 10;
-        S.cs[2].v = 0.45 + ((i / 300) % 5) / 10;
-        S.cs[6].press = 1;
-      }
-      for (const c of S.cs) stepCtl(c, 1 / 60);
-      S.step(1 / 60);
-      if (i % 60) continue;
-      const smiles: number[][] = [];
-      let m = [1, 0, 0, 1, 0, 0];
-      const stack: number[][] = [];
+describe("faces", () => {
+  // The smiles that used to be here were arcs starting at 0.3 (toast, both suns) and 0.2 (the fern pot). The
+  // cat's and the duck's start elsewhere, and the panel pals are faces on purpose, so they are not asked.
+  it.each(["weather", "patch", "gears", "toast", "scenery"])(
+    "%s has none but the cat's and the duck's",
+    (id) => {
+      const S = MAKE[id](1000, 660);
+      let smiles = 0;
       const { ctx } = paper();
-      ctx.save = () => stack.push([...m]);
-      ctx.restore = () => (m = stack.pop()!);
-      ctx.translate = (x: number, y: number) =>
-        (m = [m[0], m[1], m[2], m[3], m[4] + m[0] * x + m[2] * y, m[5] + m[1] * x + m[3] * y]);
-      ctx.rotate = (a: number) => {
-        const [c, s] = [Math.cos(a), Math.sin(a)];
-        m = [m[0] * c + m[2] * s, m[1] * c + m[3] * s, m[2] * c - m[0] * s, m[3] * c - m[1] * s, m[4], m[5]];
+      ctx.arc = (_x: number, _y: number, _r: number, from: number, to: number) => {
+        if ((from === 0.3 || from === 0.2) && Math.abs(to - (Math.PI - from)) < 1e-9) smiles++;
       };
-      ctx.scale = (x: number, y: number) => (m = [m[0] * x, m[1] * x, m[2] * y, m[3] * y, m[4], m[5]]);
-      ctx.arc = (_x: number, _y: number, _r: number, from: number) =>
-        from === 0.3 && smiles.push([m[4], m[5]]);
-      S.draw(ctx, i / 60, () => {});
-      const { moon, pad, land } = S.places;
-      stuck += land.filter((l: Any) => l.moon).length;
-      for (const [x, y] of smiles) {
-        expect(Math.hypot(x - moon[0], y - moon[1])).toBeGreaterThan(moon[2]);
-        expect(Math.hypot(x - pad[0], y - pad[1] + 25)).toBeGreaterThan(45);
+      for (let i = 0; i < 60 * 60; i++) {
+        if (i % 120 === 0)
+          for (const [n, c] of S.cs.entries()) {
+            if (c.k === "button") c.press = 1;
+            else if (c.k !== "gauge" && c.k !== "crank") c.v = ((i / 120 + n) % 5) / 4;
+          }
+        for (const c of S.cs) stepCtl(c, 1 / 60);
+        S.step(1 / 60);
+        if (i % 20 === 0) S.draw(ctx, i / 60, () => {});
       }
-    }
-    expect(stuck, "some toast reached the moon, or this proves nothing").toBeGreaterThan(0);
-  });
+      expect(smiles).toBe(0);
+    },
+  );
 });
