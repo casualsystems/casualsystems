@@ -1,4 +1,4 @@
-<a href="https://casual.systems"><img src="https://github.com/casualsystems/casualsystems/raw/trunk/art/machine.svg" width="100%" alt="A workbench holding up a machine made of other machines: a red cabinet marked LOUDER with a cat asleep on it, a cream one marked MAYBE, a blue one marked FASTER-ISH, a toaster, a bulb in a jar, gears, a gramophone horn, a kettle and a duck. Cables loop between all of them, one of them into the cat. The only power plug lies on the bench beside a label: not plugged in to anything."></a>
+<a href="https://casual.systems"><img src="https://github.com/casualsystems/casualsystems/raw/trunk/art/sleeping-cat.svg" width="100%" alt="An orange cat asleep on a shelf, its tail hanging over the edge, beside a gear on a post with a pinwheel on top."></a>
 
 <details>
 <summary><b>How to work on it, how it's deployed, and the license</b></summary>

@@ -82,7 +82,7 @@ python3 scripts/check-private.py --history && jj git push --bookmark trunk
 | `src/scripts/desks/` | One file per desk. |
 | `src/pages/`, `src/layouts/`, `src/styles/` | The page, the not-found page, the head with its content policy, the CSS. |
 | `public/` | `og.png` (shown when the address is shared), the tab icon, `robots.txt`, other people's licenses. |
-| `art/machine.svg` | The drawing in the README. It has its own background, so it suits light and dark pages. It moves only for people who allow motion. |
+| `art/sleeping-cat.svg` | The drawing in the README. It has its own background, so it suits light and dark pages. It moves only for people who allow motion. |
 | `tests/unit/desks.test.ts` | Every desk at many sizes on a canvas that throws on bad numbers. |
 | `tests/unit/page.test.ts` | The built page in jsdom: clicks, fingers, inputs, sizes, faults. |
 | `tests/bombadil/` | Properties that must hold in a real browser while Bombadil clicks around. |

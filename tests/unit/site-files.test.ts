@@ -43,7 +43,7 @@ describe("the README, which is also the organization's page", () => {
   const md = read("README.md");
   it("opens with the drawing, then one section that starts closed", () => {
     expect(md).toMatch(
-      /^<a href="[^"]+"><img src="[^"]+\/art\/machine\.svg" width="100%" alt="[^"]{80,}"><\/a>\n\n<details>\n/,
+      /^<a href="[^"]+"><img src="[^"]+\/art\/sleeping-cat\.svg" width="100%" alt="[^"]{80,}"><\/a>\n\n<details>\n/,
     );
     expect(md.trimEnd().endsWith("</details>")).toBe(true);
     expect(md.match(/<details/g)).toHaveLength(1);
@@ -59,9 +59,10 @@ describe("the README, which is also the organization's page", () => {
     DESKS.forEach((d, i) => expect(md).toContain(`| ${d.name} | \`?desk=${d.id}\` or \`?desk=${i + 1}\` |`));
   });
   it("shows a drawing that GitHub will render and that keeps still when asked", () => {
-    const svg = read("art/machine.svg");
+    const svg = read("art/sleeping-cat.svg");
     expect(svg).not.toMatch(/<script|<foreignObject|(?:href|src)=|@import|url\((?!#)/);
     expect(svg.indexOf("animation:")).toBeGreaterThan(svg.indexOf("prefers-reduced-motion: no-preference"));
     expect(svg).toMatch(/<title[^>]*>[^<]{20,}/);
+    expect(svg).not.toMatch(/<text/);
   });
 });
