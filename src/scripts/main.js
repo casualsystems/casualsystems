@@ -30,7 +30,10 @@ let W = 0, // the canvas in CSS pixels
   H = 0,
   D = 1, // canvas pixels to a CSS pixel
   Z = 1, // CSS pixels to a layout unit: large screens get a larger desk, not a sparser one
-  X0 = 0, // where the desk starts, in layout units, when the screen is wider than any desk
+  X0 = 0, // where the desk starts, in layout units, when the canvas is wider than the desk
+  X1 = 0, // and what is left over to its right
+  OFF = 0, // how far the canvas reaches left of the stage, under a notch, in CSS pixels
+  SW = 0, // the stage's width, to notice a notch that moves while the canvas stays the same size
   LW = 0, // the desk in layout units
   LH = 0;
 let t = 0,
@@ -45,7 +48,9 @@ let playing = !calm.matches,
   dim = 0,
   faults = 0,
   good = 0,
-  hinted = false;
+  hinted = false,
+  aided = false, // a keyboard or a screen reader has used the inputs: nothing turns by itself any more
+  selfMoved = false; // the last thing to turn a dial was the desk itself
 
 // ---------- drawing ----------
 const announce = (s) => {
@@ -90,13 +95,13 @@ const paint = () => {
   S.draw(g, t, () => nameTape(g, PAL, nameSpot(LW, LH)));
   if (says) bubble(says);
   g.restore();
-  if (X0 > 0) {
-    // Wider than the desk: let its walls and worktop run on, by stretching the outermost column.
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    const m = Math.ceil(X0 * k);
-    g.drawImage(cv, m + 1, 0, 1, cv.height, 0, 0, m + 1, cv.height);
-    g.drawImage(cv, cv.width - m - 2, 0, 1, cv.height, cv.width - m - 1, 0, m + 1, cv.height);
-  }
+  // Wider than the desk, or reaching under a notch: let its walls and worktop run on, by stretching the
+  // outermost column on each side.
+  const m0 = X0 > 0.01 ? Math.ceil(X0 * k) : 0,
+    m1 = X1 > 0.01 ? Math.ceil(X1 * k) : 0;
+  if (m0 || m1) g.setTransform(1, 0, 0, 1, 0, 0);
+  if (m0) g.drawImage(cv, m0 + 1, 0, 1, cv.height, 0, 0, m0 + 1, cv.height);
+  if (m1) g.drawImage(cv, cv.width - m1 - 2, 0, 1, cv.height, cv.width - m1 - 1, 0, m1 + 1, cv.height);
   if (dim > 0) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = al(PAL.ink, clamp(dim, 0, 1) * 0.9);
@@ -107,6 +112,7 @@ const paint = () => {
 // ---------- time ----------
 const fidget = () => {
   // with nobody about, something turns by itself
+  selfMoved = true;
   if (S.auto) return S.auto(Math.random);
   const c = S.cs.filter((c) => !c.free && c.k !== "gauge"),
     k = c[Math.floor(Math.random() * c.length)];
@@ -127,7 +133,7 @@ const step = () => {
     hinted = true;
     if (S.hint) say(...S.hint, "go on, turn something", true);
   }
-  if (!act && playing && !layer.contains(document.activeElement)) {
+  if (!act && playing && !aided) {
     idle -= STEP;
     if (idle < 0) {
       idle = 3.6;
@@ -180,6 +186,7 @@ const go = () => {
   }
 };
 const stir = () => {
+  selfMoved = false;
   hinted = true;
   idle = 25;
   wake = performance.now() + (calm.matches ? 3000 : 5000);
@@ -204,7 +211,7 @@ const resolution = () => {
 const place = (el, x, y, w, h) => {
   // allowed by the content policy: it bars style attributes in the page, not styles set from here
   const s = el.style;
-  s.left = `${(X0 + x - w / 2) * Z}px`;
+  s.left = `${(X0 + x - w / 2) * Z - OFF}px`;
   s.top = `${(y - h / 2) * Z}px`;
   s.width = `${w * Z}px`;
   s.height = `${h * Z}px`;
@@ -222,6 +229,7 @@ const slider = (q) => {
   el.max = q.words ? String(q.words.length - 1) : "100";
   el.step = q.words ? "1" : "5";
   el.addEventListener("input", () => {
+    aided = true;
     q.set(Number(el.value));
     el.setAttribute("aria-valuetext", words(q));
     stir();
@@ -237,6 +245,7 @@ const button = (q) => {
   const el = document.createElement("button");
   el.type = "button";
   el.addEventListener("click", () => {
+    aided = true;
     q.press();
     stir();
   });
@@ -247,6 +256,7 @@ const toggle = (q) => {
   el.type = "checkbox";
   el.setAttribute("role", "switch");
   el.addEventListener("change", () => {
+    aided = true;
     q.set(el.checked ? 1 : 0);
     stir();
   });
@@ -296,28 +306,41 @@ const furnish = () => {
       return q.el;
     }),
   );
-  sync(performance.now());
+  sync(performance.now(), true);
   if (held >= 0) inputs[held]?.el.focus(); // a resize mustn't lose a keyboard's place
 };
-const sync = (now) => {
+// A dial the desk turned by itself keeps its old value in its input until a hand or a key next moves something:
+// a screen reader may be resting on it, and a value that changes unasked is read out, or worse, not.
+const sync = (now, fresh) => {
   synced = now;
   for (const q of inputs) {
-    q.show?.();
+    if (fresh || !selfMoved) q.show?.();
     place(q.el, ...q.where());
   }
 };
+layer.addEventListener("focusin", () => (aided = true));
 
 // ---------- which desk ----------
 const build = (keep) => {
   // S is replaced whole, so nothing of the old desk goes on running
-  const r = cv.getBoundingClientRect();
+  const r = cv.getBoundingClientRect(),
+    st = cv.parentElement.getBoundingClientRect();
   if (r.width < 40 || r.height < 40) return;
   W = r.width;
   H = r.height;
-  Z = Math.max(1, Math.min(W / (W > H * 1.15 ? 1500 : 540), H / 860)) * Math.min(1, W / 320, H / 300);
+  // The canvas reaches under a notch on either side, where the stage doesn't. The desk is laid out on the
+  // stage, and its edges are stretched over the rest.
+  const under = [st.left - r.left, r.left + r.width - st.left - st.width].map((v) =>
+      v > 0.5 && v < W / 3 ? v : 0,
+    ),
+    w = W - under[0] - under[1];
+  OFF = under[0];
+  SW = st.width;
+  Z = Math.max(1, Math.min(w / (w > H * 1.15 ? 1500 : 540), H / 860)) * Math.min(1, w / 320, H / 300);
   LH = H / Z;
-  LW = Math.min(W / Z, Math.max(320, LH * 2.1));
-  X0 = (W / Z - LW) / 2;
+  LW = Math.min(w / Z, Math.max(320, LH * 2.1));
+  X0 = under[0] / Z + (w / Z - LW) / 2;
+  X1 = W / Z - LW - X0;
   resolution();
   const old = keep && S ? S.cs.map((c) => c.v) : [],
     cables = keep && S ? (S.extras || []).map((e) => e.words && e.at()) : [];
@@ -347,7 +370,7 @@ const build = (keep) => {
     else a.removeAttribute("aria-current");
   }
   still.hidden = false;
-  still.style.left = `${(X0 + tape.end) * Z + 2}px`;
+  still.style.left = `${(X0 + tape.end) * Z + 2 - OFF}px`;
   still.style.top = `${tape.y * Z - 22}px`;
   furnish();
   if (!playing && !hinted && S.hint) {
@@ -514,6 +537,20 @@ const release = (how) => (e) => {
   a[how]();
   stir();
 };
+// Where the page scrolls (a small window, see main.css), a finger on bare wall scrolls it. A finger that has
+// taken hold of a dial or a cable keeps the page still, or a drag up or down would be taken for a scroll.
+// pointerdown comes first, so by now act says whether anything was taken hold of. The listener is on the stage,
+// not the canvas: over a control lies its invisible input, and Chromium lets a touch be stopped only where
+// the topmost box has a listener that might stop it, whether or not that box takes pointers.
+const scrolls = matchMedia("(max-width: 480px) and (max-height: 480px)");
+cv.parentElement.addEventListener(
+  "touchstart",
+  (e) => {
+    if (scrolls.matches && act && e.target === cv && e.touches.length === 1 && e.cancelable)
+      e.preventDefault();
+  },
+  { passive: false },
+);
 // On the window as well, in case the canvas never gets to hear that the finger has gone.
 for (const el of [cv, window]) el.addEventListener("pointerup", release("up"));
 for (const el of [cv, window]) el.addEventListener("pointercancel", release("cancel"));
@@ -527,13 +564,17 @@ if (g) {
   });
   let sized = 0;
   const resized = () => {
-    const r = cv.getBoundingClientRect();
-    if (S && Math.abs(r.width - W) < 1 && Math.abs(r.height - H) < 1) return;
+    const r = cv.getBoundingClientRect(),
+      st = cv.parentElement.getBoundingClientRect();
+    if (S && Math.abs(r.width - W) < 1 && Math.abs(r.height - H) < 1 && Math.abs(st.width - SW) < 1) return;
     clearTimeout(sized);
     sized = setTimeout(() => (act ? resized() : build(true)), S ? 150 : 0); // never pull a desk out of a hand
   };
-  if (window.ResizeObserver) new ResizeObserver(resized).observe(cv);
-  else addEventListener("resize", resized);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(resized);
+    ro.observe(cv);
+    ro.observe(cv.parentElement);
+  } else addEventListener("resize", resized);
   calm.addEventListener?.("change", () => {
     playing = !calm.matches;
     showStill();
@@ -541,6 +582,7 @@ if (g) {
   });
   showStill();
   build(false);
+  address(id); // a desk landed on by chance gets its address too, so the address always shows what is on screen
   // Canvas text can't use a font until it has loaded, so ask for both and paint again.
   Promise.all(
     ['700 20px "B612 Mono"', '600 16px "Instrument Sans"'].map((f) =>

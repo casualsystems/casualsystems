@@ -143,10 +143,11 @@ describe("the icon row", () => {
     }
     expect(p.errors).toEqual([]);
   });
-  it("gives a random desk an address when its own icon is pressed", () => {
+  it("gives a desk landed on by chance its address straight away", () => {
     const p = visit();
-    p.click(p.doc.querySelector(`#icons [data-desk=${p.desk()}]`));
+    expect(p.desk()).toBeTruthy();
     expect(p.win.location.search).toBe(`?desk=${p.desk()}`);
+    expect(visit("?desk=4&x=1").win.location.search).toBe("?desk=toast");
   });
   it("follows a # typed into the address, and tidies it", () => {
     const p = visit("?desk=weather");
@@ -225,7 +226,88 @@ describe("hands", () => {
   });
 });
 
+describe("a small window that scrolls", () => {
+  const small = (win: Any) =>
+    (win.matchMedia = (q: string) => ({ matches: q.includes("max-width"), addEventListener() {} }));
+  const touch = (p: Any) => {
+    const e = new p.win.Event("touchstart", { bubbles: true, cancelable: true });
+    e.touches = [{}];
+    p.doc.getElementById("view").dispatchEvent(e);
+    return e.defaultPrevented;
+  };
+  const middle = (p: Any, name: string) => {
+    const at = p.input(name).style;
+    return [parseFloat(at.left) + parseFloat(at.width) / 2, parseFloat(at.top) + parseFloat(at.height) / 2];
+  };
+  it("keeps still under a finger that has hold of a dial, and scrolls under one on bare wall", () => {
+    const p = visit("?desk=weather", { w: 400, h: 540, before: small });
+    const [x, y] = middle(p, "Wind");
+    p.finger("pointerdown", x, y);
+    expect(touch(p)).toBe(true);
+    p.finger("pointermove", x, y - 60);
+    p.finger("pointerup", x, y - 60);
+    p.run(60);
+    expect(Number(p.input("Wind").value)).toBeGreaterThan(50);
+    p.finger("pointerdown", 200, 70); // bare wall
+    expect(touch(p)).toBe(false);
+    p.finger("pointerup", 200, 70);
+  });
+  it("leaves a large window's touches alone", () => {
+    const p = visit("?desk=weather", { w: 400, h: 540 });
+    p.finger("pointerdown", ...(middle(p, "Wind") as [number, number]));
+    expect(touch(p)).toBe(false);
+  });
+});
+
+describe("beside a notch", () => {
+  it("lays the desk out on the stage, and lets only the canvas run under the notch", () => {
+    const spots = (p: Any) =>
+      [...p.doc.querySelectorAll("#controls > *"), p.doc.getElementById("still")].map(
+        (e: Any) => e.style.left,
+      );
+    const plain = visit("?desk=gears", { w: 800, h: 390 });
+    const notch = visit("?desk=gears", {
+      w: 800,
+      h: 390,
+      before: (win: Any) =>
+        (win.Element.prototype.getBoundingClientRect = function (this: Any) {
+          return this.id === "view"
+            ? { width: 900, height: 390, left: -50, top: 0 }
+            : { width: 800, height: 390, left: 0, top: 0 };
+        }),
+    });
+    expect(spots(notch).length).toBeGreaterThan(5);
+    expect(spots(notch)).toEqual(spots(plain));
+    expect(notch.errors).toEqual([]);
+  });
+});
+
 describe("keys and screen readers", () => {
+  it("doesn't change a value by itself, until a hand moves something", () => {
+    const p = visit("?desk=gears");
+    const values = () =>
+      [...p.doc.querySelectorAll("#controls > *")].map((e: Any) => `${e.value}${e.checked}`);
+    const before = values();
+    p.run(60 * 40); // long enough for several dials to have turned by themselves
+    expect(values()).toEqual(before);
+    p.finger("pointerdown", 200, 60); // bare wall: someone is here, and can see
+    p.finger("pointerup", 200, 60);
+    p.run(60);
+    expect(values(), "nothing turned by itself, so this proved nothing").not.toEqual(before);
+  });
+  it("turns nothing by itself once an input has been used", () => {
+    const p = visit("?desk=gears");
+    const el = [...p.doc.querySelectorAll("#controls > *")].find((e: Any) => e.type === "range") as Any;
+    el.dispatchEvent(new p.win.Event("focusin", { bubbles: true }));
+    const values = () =>
+      [...p.doc.querySelectorAll("#controls > *")].map((e: Any) => `${e.value}${e.checked}`);
+    const before = values();
+    p.run(60 * 40);
+    p.finger("pointerdown", 200, 60);
+    p.finger("pointerup", 200, 60);
+    p.run(60);
+    expect(values()).toEqual(before);
+  });
   it.each(DESKS.map((d) => d.id))("%s has a named input for everything a finger can do", (id) => {
     const p = visit(`?desk=${id}`);
     const all = [...p.doc.querySelectorAll("#controls > *")] as Any[];

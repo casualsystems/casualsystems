@@ -15,7 +15,8 @@ profile page, so it is written for visitors. Everything about running the reposi
 - `runs-on` is always `ubuntu-latest`. Never a self-hosted runner and never `pull_request_target`: a pull request from a
   fork runs its author's code.
 - The only links off the site are the two in `site.json`.
-- The toaster, the moon and the gears have no faces, and toast loses its face when it lands on either. On purpose.
+- Only the cat, the duck and the panel pals have faces. Not the toaster, the moon, the gears, the toast, the suns, the
+  cloud or the fern pot. On purpose.
 - The two icons on the right, GitHub and 2¹⁴, stay as they are.
 - No inline `<script>`, `<style>` or `style=""` in the pages: the content policy blocks them silently. Setting
   `element.style.left` from a script is fine.
@@ -103,8 +104,12 @@ A desk is a function that takes a width and a height and returns a scene:
 
 `main.js` lays an invisible real input over each control. Fingers go through to the canvas, while the keyboard and screen
 readers get the input. It lays desks out between 320 by 300 and about 1800 by 860 and scales the result, so a desk
-never sees an extreme size. Below 480 by 480 the page scrolls instead of shrinking, and there faders are tapped or keyed,
-because a vertical drag scrolls.
+never sees an extreme size. Below 480 by 480 the page scrolls instead of shrinking: there a finger on bare wall scrolls,
+and a finger that starts on a dial or a cable works it. Beside a notch the canvas runs on under it, with the desk's
+edges stretched, while the desk itself stays clear.
+
+A dial that turns by itself (nobody about) doesn't change its input's value until a hand or a key next moves something,
+and once a keyboard or a screen reader has used an input, nothing turns by itself again.
 
 To add a desk: write the function, then add it to `MAKE` in `main.js`, `DESKS` in `desks.ts`, `DESK_ICONS` in `icons.ts` and
 the table in `README.md`. The tests fail until the first three agree. The icon row is full at 320 pixels, so a seventh

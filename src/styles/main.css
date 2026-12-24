@@ -51,7 +51,7 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* Clear of a notch, with the wall's color either side of it. */
+/* Clear of a notch. Above one, the wall's color shows; beside one, the canvas does (see #view). */
 #stage {
   position: fixed;
   top: 0;
@@ -62,13 +62,18 @@ body {
   left: 0;
   left: env(safe-area-inset-left);
 }
-[data-desk="patch"],
-[data-desk="patch"] body {
+/* html, or the patch bench's own icon would take the color too */
+html[data-desk="patch"],
+html[data-desk="patch"] body {
   background: #76ab9b;
 }
+/* The canvas alone reaches under a notch at the sides, so the desk's wall and worktop carry on there. main.js
+   keeps the desk itself on the stage. */
 #view {
   display: block;
   width: 100%;
+  width: calc(100% + env(safe-area-inset-left) + env(safe-area-inset-right));
+  margin-left: calc(0px - env(safe-area-inset-left));
   height: 100%;
   touch-action: pinch-zoom; /* a finger works the desk, two can still zoom the page */
   -webkit-user-select: none;
@@ -246,6 +251,8 @@ body {
     height: 540px;
   }
   #view {
+    width: 100%;
+    margin-left: 0;
     touch-action: pan-y pinch-zoom;
   }
   #icons {
