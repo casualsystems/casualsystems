@@ -28,10 +28,10 @@ work. The button beside the name stops everything, and it starts stopped for any
 
 ```sh
 git clone https://github.com/casualsystems/casualsystems && cd casualsystems
-nix develop --impure        # or: direnv allow
+nix develop                 # or: direnv allow
 dev                         # a server that reloads as you edit
 nix build                   # the finished site, in ./result
-nix flake check --impure    # everything CI checks, a real browser included
+nix flake check             # everything CI checks, a real browser included
 ```
 
 Without Nix, with Node 22.23.4 or later: `npm ci`, then `npm run dev`, and `npm test` before a push. The browser

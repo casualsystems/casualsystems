@@ -4,8 +4,6 @@ dist/
 .astro/
 coverage/
 .direnv/
-.devenv/
-.devenv.flake.nix
 .pre-commit-config.yaml
 result
 .DS_Store

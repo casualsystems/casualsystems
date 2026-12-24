@@ -25,7 +25,7 @@ profile page, so it is written for visitors. Everything about running the reposi
 
 | To | Run | Without Nix |
 | --- | --- | --- |
-| Start | `nix develop --impure` or `direnv allow` | `npm ci` |
+| Start | `nix develop` or `direnv allow` | `npm ci` |
 | Edit with live reload | `dev` | `npm run dev` |
 | Build into `dist/` | `build` | `npm run build` |
 | Test: rules, desks, and the built page | `npm test` | the same (it builds first) |
@@ -34,9 +34,9 @@ profile page, so it is written for visitors. Everything about running the reposi
 | Look for private details and broken symlinks | `python3 scripts/check-private.py` | the same |
 | Drive it in Chromium with Bombadil | `test-browser` (Linux) | not available |
 | Format | `nix fmt` | `npx prettier@3 --write .` |
-| Everything, as CI does it | `nix flake check --impure` | the rows above |
+| Everything, as CI does it | `nix flake check` | the rows above |
 
-Before a push to `trunk`: `nix flake check --impure`, or at least `npm test`, `npm run check` and the two Python
+Before a push to `trunk`: `nix flake check`, or at least `npm test`, `npm run check` and the two Python
 scripts. Push only when they pass.
 
 To check for words only you know to be private (a surname, a machine's name), put them one to a line in
