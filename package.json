@@ -17,14 +17,14 @@
     "check:site": "python3 scripts/check-site.py dist"
   },
   "devDependencies": {
-    "@antithesishq/bombadil": "0.8.0",
-    "@astrojs/check": "^0.9.10",
-    "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.6.6",
-    "astro": "^7.4.13",
-    "jsdom": "^31.3.0",
-    "typescript": "^6.0.3",
-    "vitest": "^4.0.0"
+    "@antithesishq/bombadil": "0.8.1",
+    "@astrojs/check": "0.9.12",
+    "@types/jsdom": "30.0.0",
+    "@types/node": "26.6.12",
+    "astro": "7.5.2",
+    "jsdom": "31.3.0",
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
   },
   "overrides": {
     "css-select": "^7.0.0",
