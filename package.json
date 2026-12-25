@@ -24,7 +24,7 @@
     "astro": "7.5.2",
     "jsdom": "31.3.0",
     "typescript": "6.0.3",
-    "vitest": "4.1.12"
+    "vitest": "5.1.2"
   },
   "overrides": {
     "css-select": "^7.0.0",
