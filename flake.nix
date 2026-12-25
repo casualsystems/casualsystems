@@ -62,12 +62,11 @@
               ./tests
               # a unit test holds the workflow to GitHub's own runners
               ./.github/workflows/site.yml
-              # and another holds the README to what a profile page needs
+              # and another holds the README to listing every desk
               ./README.md
               ./AGENTS.md
               ./LICENSE-APACHE
               ./LICENSE-MIT
-              ./art
             ];
           };
           npmRoot = lib.fileset.toSource {

@@ -2,8 +2,8 @@
 
 For anyone working here, coding agents included. `CLAUDE.md` is a symlink to this file: edit this one.
 
-A static Astro site: one canvas, six "desks", eight icons, one pause button. `README.md` is also the organization's
-profile page, so it is written for visitors. Everything about running the repository is here.
+A static Astro site: one canvas, six "desks", eight icons, one pause button. `README.md` is for visitors. Everything
+about running the repository is here.
 
 ## Rules
 
@@ -20,7 +20,6 @@ profile page, so it is written for visitors. Everything about running the reposi
 - The two icons on the right, GitHub and 2¹⁴, stay as they are.
 - No inline `<script>`, `<style>` or `style=""` in the pages: the content policy blocks them silently. Setting
   `element.style.left` from a script is fine.
-- Every link and picture in `README.md` is a full address, because its bytes are shown from two repositories.
 
 ## Commands
 
@@ -82,7 +81,6 @@ python3 scripts/check-private.py --history && jj git push --bookmark trunk
 | `src/scripts/desks/` | One file per desk. |
 | `src/pages/`, `src/layouts/`, `src/styles/` | The page, the not-found page, the head with its content policy, the CSS. |
 | `public/` | `og.png` (shown when the address is shared), the tab icon, `robots.txt`, other people's licenses. |
-| `art/sleeping-cat.svg` | The drawing in the README. It has its own background, so it suits light and dark pages. It moves only for people who allow motion. |
 | `tests/unit/desks.test.ts` | Every desk at many sizes on a canvas that throws on bad numbers. |
 | `tests/unit/page.test.ts` | The built page in jsdom: clicks, fingers, inputs, sizes, faults. |
 | `tests/bombadil/` | Properties that must hold in a real browser while Bombadil clicks around. |
@@ -137,10 +135,10 @@ hasn't settled or a certificate still being issued. Run that job again later.
 
 In this order. Until the last step the `live` job may be red, which only means DNS or the certificate isn't ready.
 
-1. Create two empty public repositories: `casualsystems` and `.github`. No README or license from GitHub's form.
+1. Create an empty public repository, `casualsystems`. No README or license from GitHub's form.
 2. Here, in Settings > Pages, set the source to **GitHub Actions**. Without it the build stops at "Ask Pages for the address".
 3. Verify the domain for the organization, then set it as this repository's custom domain, then add the DNS records.
-4. Push the `.github` repository, then this one, both to `trunk`. The first branch pushed becomes the default.
+4. Push to `trunk`. The first branch pushed becomes the default.
 5. When GitHub offers it, turn on **Enforce HTTPS**, and run the workflow once more.
 
 If the custom domain can't be saved before there is a site, push first and set it after, then run the workflow again.
@@ -162,17 +160,5 @@ Sources:
 
 ## The organization's profile page
 
-GitHub shows `profile/README.md` from the public repository `.github`
-([docs](https://docs.github.com/en/organizations/collaborating-with-groups-in-organizations/customizing-your-organizations-profile)).
-That file is a copy of `README.md` here. A workflow over there fetches it once a day and commits it if it changed: both
-repositories are public, so no token is stored anywhere. The drawing isn't copied, only linked.
-
-- **It lags** by up to a day. To hurry it: `.github` > Actions > Profile > **Run workflow**.
-- **It can stop.** GitHub switches a scheduled workflow off after
-  [60 days](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) without
-  activity in its repository. Every push here checks for that, and the job "Is the organization page still following?"
-  fails and says which two buttons to press. The site is deployed either way.
-- **It can fail**: a rule that blocks the bot's push, or a repository that has moved. The same job fails and links the run.
-- **It refuses** a file that doesn't start with the drawing, so a bad fetch can't blank the page.
-
-Never edit the copy: the next run overwrites it.
+[github.com/casualsystems](https://github.com/casualsystems) shows `profile/README.md` from the repository
+[`.github`](https://github.com/casualsystems/.github), which also holds its drawing. Nothing here feeds it: change it there.

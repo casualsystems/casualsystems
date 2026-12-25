@@ -1,14 +1,9 @@
-<a href="https://casual.systems"><img src="https://github.com/casualsystems/casualsystems/raw/trunk/art/sleeping-cat.svg" width="100%" alt="An orange cat asleep on a shelf, its tail hanging over the edge, beside a gear on a post with a pinwheel on top."></a>
-
-<details>
-<summary><b>How to work on it, how it's deployed, and the license</b></summary>
-
-<br>
+# Casual Systems
 
 This is the source of [casual.systems](https://casual.systems): six control rooms run by one cat, one picked at random
 each time. It is a static [Astro](https://astro.build) site, built and checked by a Nix flake and served by GitHub Pages.
 
-### Visiting
+## Visiting
 
 The first six icons switch rooms. An address can name one, too:
 
@@ -24,7 +19,7 @@ The first six icons switch rooms. An address can name one, too:
 Drag or tap anything. Every control also has a real input behind it, so Tab, the arrow keys, Space and screen readers
 work. The button beside the name stops everything, and it starts stopped for anyone who asks for less motion.
 
-### Working on it with Nix
+## Working on it with Nix
 
 ```sh
 git clone https://github.com/casualsystems/casualsystems && cd casualsystems
@@ -40,14 +35,14 @@ checks need Linux and the flake.
 [AGENTS.md](https://github.com/casualsystems/casualsystems/blob/trunk/AGENTS.md) has the rest: what is where, how to
 add a room, and what not to do. It is written for people as much as for agents.
 
-### Deploying
+## Deploying
 
 A push to `trunk` that passes every check goes live by itself. The
 [Site workflow](https://github.com/casualsystems/casualsystems/actions/workflows/site.yml) asks GitHub Pages for the
 site's address, builds for it, deploys, and then compares every file of the live site with the build. Pull requests are
 checked and never deployed. It all runs on GitHub's own runners.
 
-### License
+## License
 
 The code, the drawings and the words are yours to use under either the
 [Apache License 2.0](https://github.com/casualsystems/casualsystems/blob/trunk/LICENSE-APACHE) or the
@@ -59,5 +54,3 @@ Three things here are other people's, under their own terms: the
 [B612 Mono](https://github.com/polarsys/b612) and [Instrument Sans](https://github.com/Instrument/instrument-sans) fonts
 (SIL Open Font License) and GitHub's mark from [Octicons](https://github.com/primer/octicons) (MIT). Their notices are in
 [licenses.txt](https://github.com/casualsystems/casualsystems/blob/trunk/public/licenses.txt).
-
-</details>

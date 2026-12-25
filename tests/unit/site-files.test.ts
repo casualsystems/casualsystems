@@ -39,30 +39,18 @@ describe("the workflow", () => {
   });
 });
 
-describe("the README, which is also the organization's page", () => {
+describe("the README", () => {
   const md = read("README.md");
-  it("opens with the drawing, then one section that starts closed", () => {
-    expect(md).toMatch(
-      /^<a href="[^"]+"><img src="[^"]+\/art\/sleeping-cat\.svg" width="100%" alt="[^"]{80,}"><\/a>\n\n<details>\n/,
-    );
-    expect(md.trimEnd().endsWith("</details>")).toBe(true);
-    expect(md.match(/<details/g)).toHaveLength(1);
-  });
-  it("uses full addresses, because it is shown from two repositories", () => {
+  it("links only to things that exist", () => {
     const links = [...md.matchAll(/\]\(([^)]+)\)|(?:href|src)="([^"]+)"/g)].map((m) => m[1] ?? m[2]);
     expect(links.length).toBeGreaterThan(8);
     for (const l of links) expect(l).toMatch(/^https:\/\//);
-    for (const l of links.filter((l) => l.startsWith(`${SITE.github}/blob/trunk/`)))
+    const ours = links.filter((l) => l.startsWith(`${SITE.github}/blob/trunk/`));
+    expect(ours.length).toBeGreaterThan(2);
+    for (const l of ours)
       expect(read(l.slice(`${SITE.github}/blob/trunk/`.length)).length).toBeGreaterThan(0);
   });
   it("lists every desk, in order", () => {
     DESKS.forEach((d, i) => expect(md).toContain(`| ${d.name} | \`?desk=${d.id}\` or \`?desk=${i + 1}\` |`));
-  });
-  it("shows a drawing that GitHub will render and that keeps still when asked", () => {
-    const svg = read("art/sleeping-cat.svg");
-    expect(svg).not.toMatch(/<script|<foreignObject|(?:href|src)=|@import|url\((?!#)/);
-    expect(svg.indexOf("animation:")).toBeGreaterThan(svg.indexOf("prefers-reduced-motion: no-preference"));
-    expect(svg).toMatch(/<title[^>]*>[^<]{20,}/);
-    expect(svg).not.toMatch(/<text/);
   });
 });
