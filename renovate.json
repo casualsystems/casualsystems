@@ -1,8 +1,17 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "extends": ["config:best-practices", ":semanticCommitsDisabled"],
   "schedule": ["before 6am on monday"],
   "prConcurrentLimit": 3,
+  "prHourlyLimit": 2,
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "automerge": false,
+  "platformAutomerge": false,
+  "ignoreScripts": true,
+  "rebaseWhen": "conflicted",
+  "osvVulnerabilityAlerts": true,
+  "labels": ["dependencies"],
   "nix": {
     "enabled": true
   },
@@ -12,10 +21,22 @@
   },
   "packageRules": [
     {
+      "description": "One pull request for the small npm updates.",
       "matchManagers": ["npm"],
       "matchDepTypes": ["devDependencies"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "npm devDependencies (minor + patch)"
+    },
+    {
+      "description": "Refreshing package-lock.json wholesale would bring in versions younger than minimumReleaseAge.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "enabled": false
+    },
+    {
+      "description": "A major version waits to be asked for, on the dependency dashboard.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
     }
   ]
 }
